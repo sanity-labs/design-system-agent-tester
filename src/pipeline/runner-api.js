@@ -26,6 +26,7 @@ import {
   missingClosingBlocks,
 } from "./closing-blocks.js";
 import { createMcpClient } from "./mcp-client.js";
+import { generateWithSdk } from "./runner-sdk.js";
 import { createOllamaClient } from "./ollama-client.js";
 import {
   buildCurrentFilesText,
@@ -1133,6 +1134,13 @@ export async function runAgent({
   // prompt, so those stay scoped to the models they are written for.
   effort = null,
   mcpConfig = null,
+  // Which runner makes the first generation. "api" (default) is the Messages
+  // API loop below. "sdk" runs a Claude Agent SDK session in the project
+  // directory (runner-sdk.js). Repairs use the API either way.
+  runner = "api",
+  // Package the SDK runner installs before its session, so the agent can read
+  // its docs in node_modules/<name>/docs/. Set by the test config (docsPackage).
+  docsPackage = null,
   // Test-supplied `cli` block (config.js) — see `pipeline/cli-tool.js`.
   // Independent of `mcpConfig`: a test can set either, both, or neither.
   cliConfig = null,
@@ -1256,7 +1264,19 @@ export async function runAgent({
     const attemptPrompt = promptContent + retryNotice;
 
     let result;
-    if (needsTools) {
+    if (runner === "sdk") {
+      result = await generateWithSdk({
+        model,
+        promptContent: attemptPrompt,
+        baseSystemPrompt: systemPrompt,
+        iterDir,
+        iterLabel,
+        mcpConfig,
+        docsPackage,
+        projectDir,
+        effort,
+      });
+    } else if (needsTools) {
       result = await generateWithTools({
         client,
         model,

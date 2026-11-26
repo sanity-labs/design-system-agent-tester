@@ -412,6 +412,8 @@ async function main() {
               measurePerformance: test.measure.performance,
               effort: test.effort,
               mcpConfig: test.mcp,
+              runner: test.runner,
+              docsPackage: test.docsPackage,
               cliConfig: test.cli,
               jevConfig: test.jev,
               ratingSubject: test.ratingSubject,

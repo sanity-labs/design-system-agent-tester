@@ -375,6 +375,9 @@ function validateTest(raw, dirName, testDir) {
     }
   }
 
+  if (raw.runner !== undefined && !["api", "sdk"].includes(raw.runner)) {
+    throw new Error(`${where} ("${raw.label}"): \`runner\` must be "api" (default) or "sdk".`);
+  }
   if (raw.effort !== undefined && raw.effort !== null) {
     const validEffortLevels = ["low", "medium", "high", "xhigh", "max"];
     if (!validEffortLevels.includes(raw.effort)) {
@@ -513,6 +516,10 @@ function normalise(raw, dirName, testDir) {
     // hardcoded to "medium" regardless of this field; see `modelTuning`
     // in runner-api.js for why.
     effort: raw.effort ?? null,
+    // Which runner makes the first generation: "api" (default) or "sdk".
+    runner: raw.runner ?? "api",
+    // npm package the SDK runner installs so the agent can read its docs.
+    docsPackage: raw.docsPackage ?? null,
     // Patterns matched against the rendered page's visible text; a match
     // is treated as a fatal error even though the page technically
     // rendered something. See `detectRenderFailureSignature` in
